@@ -24,7 +24,8 @@ import { compressImage } from '@/utils/imageCompress'
 import { scheduleApi } from '@/api/modules/schedule'
 import FormulaEditor from '@/components/FormulaEditor'
 import type { Dimension, CourseItem } from '@/api/types'
-import { formatDate } from '@/utils/format'
+import dayjs from 'dayjs'
+import { formatDate, formatClassPeriod, formatSectionText } from '@/utils/format'
 import { downloadAttachment } from '@/utils/download'
 import { useAuthStore } from '@/stores/auth'
 
@@ -101,7 +102,23 @@ export default function Evaluation() {
   const matchedCourse: CourseItem | null = useMemo(() => {
     const details = schedule?.details || []
     if (!task || details.length === 0) return null
-    return details.find((d) => d.course_name === task.course_name) || null
+    const candidates = details.filter((d) => d.course_name === task.course_name)
+    if (candidates.length === 0) return null
+    if (candidates.length === 1) return candidates[0]
+    // 同名课程多节次：按任务上课时间推算星期 + 节次，避免回退时取到其它班级/教室的应到人数
+    const t = task.class_time ? dayjs(task.class_time) : null
+    const weekday = t && t.isValid() ? (t.day() === 0 ? 7 : t.day()) : null
+    const period = formatClassPeriod(task.class_time)
+    const byTime = candidates.filter(
+      (d) =>
+        (weekday == null || d.week_day == null || Number(d.week_day) === weekday) &&
+        (period == null || !d.section || formatSectionText(d.section) === period)
+    )
+    const pool = byTime.length > 0 ? byTime : candidates
+    if (pool.length > 1 && task.classroom) {
+      return pool.find((d) => d.classroom === task.classroom) || pool[0]
+    }
+    return pool[0] || null
   }, [schedule, task])
 
   // 展示用的课表信息：快照优先，兜底实时课表（历史/PC 端任务无快照）

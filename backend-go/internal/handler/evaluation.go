@@ -173,7 +173,7 @@ func (h *Evaluation) List(c *gin.Context) {
 		badReq(c, "end_date 格式错误")
 		return
 	}
-	if f.Start != nil && f.End != nil && f.Start.After(*f.End) {
+	if dateRangeInvalid(f.Start, f.End) {
 		badReq(c, "开始日期不能晚于结束日期")
 		return
 	}

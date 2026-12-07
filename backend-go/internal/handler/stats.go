@@ -47,7 +47,7 @@ func (h *Stats) Overview(c *gin.Context) {
 		badReq(c, "end_date 格式错误")
 		return
 	}
-	if start != nil && end != nil && start.After(*end) {
+	if dateRangeInvalid(start, end) {
 		badReq(c, "开始日期不能晚于结束日期")
 		return
 	}
@@ -75,7 +75,7 @@ func (h *Stats) Teachers(c *gin.Context) {
 		badReq(c, "end_date 格式错误")
 		return
 	}
-	if f.Start != nil && f.End != nil && f.Start.After(*f.End) {
+	if dateRangeInvalid(f.Start, f.End) {
 		badReq(c, "开始日期不能晚于结束日期")
 		return
 	}
@@ -123,7 +123,7 @@ func (h *Stats) Colleges(c *gin.Context) {
 		badReq(c, "end_date 格式错误")
 		return
 	}
-	if f.Start != nil && f.End != nil && f.Start.After(*f.End) {
+	if dateRangeInvalid(f.Start, f.End) {
 		badReq(c, "开始日期不能晚于结束日期")
 		return
 	}
@@ -154,7 +154,7 @@ func (h *Stats) Campus(c *gin.Context) {
 		badReq(c, "end_date 格式错误")
 		return
 	}
-	if start != nil && end != nil && start.After(*end) {
+	if dateRangeInvalid(start, end) {
 		badReq(c, "开始日期不能晚于结束日期")
 		return
 	}
@@ -177,7 +177,7 @@ func (h *Stats) Campuses(c *gin.Context) {
 		badReq(c, "end_date 格式错误")
 		return
 	}
-	if start != nil && end != nil && start.After(*end) {
+	if dateRangeInvalid(start, end) {
 		badReq(c, "开始日期不能晚于结束日期")
 		return
 	}
@@ -224,7 +224,7 @@ func (h *Stats) Supervisors(c *gin.Context) {
 		badReq(c, "end_date 格式错误")
 		return
 	}
-	if f.Start != nil && f.End != nil && f.Start.After(*f.End) {
+	if dateRangeInvalid(f.Start, f.End) {
 		badReq(c, "开始日期不能晚于结束日期")
 		return
 	}
@@ -263,7 +263,7 @@ func (h *Stats) Evaluators(c *gin.Context) {
 		badReq(c, "end_date 格式错误")
 		return
 	}
-	if f.Start != nil && f.End != nil && f.Start.After(*f.End) {
+	if dateRangeInvalid(f.Start, f.End) {
 		badReq(c, "开始日期不能晚于结束日期")
 		return
 	}
@@ -296,7 +296,7 @@ func (h *Stats) UnteachedTeachers(c *gin.Context) {
 		badReq(c, "start_date 与 end_date 必须同时提供或同时省略")
 		return
 	}
-	if start != nil && end != nil && start.After(*end) {
+	if dateRangeInvalid(start, end) {
 		badReq(c, "开始日期不能晚于结束日期")
 		return
 	}
@@ -335,7 +335,7 @@ func (h *Stats) EvaluationRecords(c *gin.Context) {
 		badReq(c, "end_date 格式错误")
 		return
 	}
-	if f.Start != nil && f.End != nil && f.Start.After(*f.End) {
+	if dateRangeInvalid(f.Start, f.End) {
 		badReq(c, "开始日期不能晚于结束日期")
 		return
 	}
@@ -383,7 +383,7 @@ func (h *Stats) TeacherSummary(c *gin.Context) {
 		badReq(c, "end_date 格式错误")
 		return
 	}
-	if f.Start != nil && f.End != nil && f.Start.After(*f.End) {
+	if dateRangeInvalid(f.Start, f.End) {
 		badReq(c, "开始日期不能晚于结束日期")
 		return
 	}
@@ -407,6 +407,15 @@ func parseDatePtr(s string) (*time.Time, error) {
 		return nil, err
 	}
 	return &t, nil
+}
+
+// dateRangeInvalid 开始日期是否晚于结束日期。
+// end 已经过 parseEndDatePtr 转为「次日零点」，比较时需还原为用户选择的结束日。
+func dateRangeInvalid(start, end *time.Time) bool {
+	if start == nil || end == nil {
+		return false
+	}
+	return start.After(end.AddDate(0, 0, -1))
 }
 
 // parseEndDatePtr 解析结束日期为「次日零点」。

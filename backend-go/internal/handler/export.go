@@ -235,7 +235,7 @@ func dateRange(c *gin.Context) (*time.Time, *time.Time, bool) {
 		badReq(c, "end_date 格式错误")
 		return nil, nil, false
 	}
-	if start != nil && end != nil && start.After(*end) {
+	if dateRangeInvalid(start, end) {
 		badReq(c, "开始日期不能晚于结束日期")
 		return nil, nil, false
 	}
@@ -651,7 +651,7 @@ func (h *Stats) ExportEvaluationRecords(c *gin.Context) {
 		f.Start = t
 	}
 	if p.EndDate != "" {
-		t, err := parseDatePtr(p.EndDate)
+		t, err := parseEndDatePtr(p.EndDate)
 		if err != nil {
 			badReq(c, "end_date 格式错误")
 			return

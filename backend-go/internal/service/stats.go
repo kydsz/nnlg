@@ -1796,7 +1796,12 @@ func attendanceRateOf(values map[string]interface{}, scheduleStudentCount int, h
 	if !hasExpected {
 		return ""
 	}
-	return math.Round(actual/expected*1000) / 10
+	rate := math.Round(actual/expected*1000) / 10
+	// 业务口径出勤率不超过 100%：应到人数异常偏小（脏数据/历史快照错误）时封顶，避免报表出现 120% 之类数值
+	if rate > 100 {
+		rate = 100
+	}
+	return rate
 }
 
 // ---------- /stats/teacher-evaluation-summary ----------
