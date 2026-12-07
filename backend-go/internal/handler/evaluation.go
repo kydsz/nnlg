@@ -169,7 +169,7 @@ func (h *Evaluation) List(c *gin.Context) {
 		badReq(c, "start_date 格式错误")
 		return
 	}
-	if f.End, err = parseDatePtr(c.Query("end_date")); err != nil {
+	if f.End, err = parseEndDatePtr(c.Query("end_date")); err != nil {
 		badReq(c, "end_date 格式错误")
 		return
 	}

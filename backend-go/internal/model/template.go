@@ -30,6 +30,17 @@ func ValidGroupTemplate(code string) bool {
 	}
 }
 
+// ValidTaskTemplate 任务可选模板：仅 theory / practice。
+// 空值由调用方按缺省理论课处理；非空非法值必须拒绝，避免静默归一掩盖调用方错误。
+func ValidTaskTemplate(code string) bool {
+	switch code {
+	case TemplateTheory, TemplatePractice:
+		return true
+	default:
+		return false
+	}
+}
+
 // TemplateName 模板展示名（未知/空值按理论课，与 NormalizeTemplate 口径一致）。
 func TemplateName(code string) string {
 	if NormalizeTemplate(code) == TemplatePractice {

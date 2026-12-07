@@ -43,7 +43,7 @@ func (h *Stats) Overview(c *gin.Context) {
 		badReq(c, "start_date 格式错误")
 		return
 	}
-	if end, err = parseDatePtr(c.Query("end_date")); err != nil {
+	if end, err = parseEndDatePtr(c.Query("end_date")); err != nil {
 		badReq(c, "end_date 格式错误")
 		return
 	}
@@ -71,7 +71,7 @@ func (h *Stats) Teachers(c *gin.Context) {
 		badReq(c, "start_date 格式错误")
 		return
 	}
-	if f.End, err = parseDatePtr(c.Query("end_date")); err != nil {
+	if f.End, err = parseEndDatePtr(c.Query("end_date")); err != nil {
 		badReq(c, "end_date 格式错误")
 		return
 	}
@@ -119,7 +119,7 @@ func (h *Stats) Colleges(c *gin.Context) {
 		badReq(c, "start_date 格式错误")
 		return
 	}
-	if f.End, err = parseDatePtr(c.Query("end_date")); err != nil {
+	if f.End, err = parseEndDatePtr(c.Query("end_date")); err != nil {
 		badReq(c, "end_date 格式错误")
 		return
 	}
@@ -150,7 +150,7 @@ func (h *Stats) Campus(c *gin.Context) {
 		badReq(c, "start_date 格式错误")
 		return
 	}
-	if end, err = parseDatePtr(c.Query("end_date")); err != nil {
+	if end, err = parseEndDatePtr(c.Query("end_date")); err != nil {
 		badReq(c, "end_date 格式错误")
 		return
 	}
@@ -173,7 +173,7 @@ func (h *Stats) Campuses(c *gin.Context) {
 		badReq(c, "start_date 格式错误")
 		return
 	}
-	if end, err = parseDatePtr(c.Query("end_date")); err != nil {
+	if end, err = parseEndDatePtr(c.Query("end_date")); err != nil {
 		badReq(c, "end_date 格式错误")
 		return
 	}
@@ -220,7 +220,7 @@ func (h *Stats) Supervisors(c *gin.Context) {
 		badReq(c, "start_date 格式错误")
 		return
 	}
-	if f.End, err = parseDatePtr(c.Query("end_date")); err != nil {
+	if f.End, err = parseEndDatePtr(c.Query("end_date")); err != nil {
 		badReq(c, "end_date 格式错误")
 		return
 	}
@@ -259,7 +259,7 @@ func (h *Stats) Evaluators(c *gin.Context) {
 		badReq(c, "start_date 格式错误")
 		return
 	}
-	if f.End, err = parseDatePtr(c.Query("end_date")); err != nil {
+	if f.End, err = parseEndDatePtr(c.Query("end_date")); err != nil {
 		badReq(c, "end_date 格式错误")
 		return
 	}
@@ -287,7 +287,7 @@ func (h *Stats) UnteachedTeachers(c *gin.Context) {
 		badReq(c, "start_date 格式错误")
 		return
 	}
-	if end, err = parseDatePtr(c.Query("end_date")); err != nil {
+	if end, err = parseEndDatePtr(c.Query("end_date")); err != nil {
 		badReq(c, "end_date 格式错误")
 		return
 	}
@@ -331,7 +331,7 @@ func (h *Stats) EvaluationRecords(c *gin.Context) {
 		badReq(c, "start_date 格式错误")
 		return
 	}
-	if f.End, err = parseDatePtr(c.Query("end_date")); err != nil {
+	if f.End, err = parseEndDatePtr(c.Query("end_date")); err != nil {
 		badReq(c, "end_date 格式错误")
 		return
 	}
@@ -379,7 +379,7 @@ func (h *Stats) TeacherSummary(c *gin.Context) {
 		badReq(c, "start_date 格式错误")
 		return
 	}
-	if f.End, err = parseDatePtr(c.Query("end_date")); err != nil {
+	if f.End, err = parseEndDatePtr(c.Query("end_date")); err != nil {
 		badReq(c, "end_date 格式错误")
 		return
 	}
@@ -407,4 +407,16 @@ func parseDatePtr(s string) (*time.Time, error) {
 		return nil, err
 	}
 	return &t, nil
+}
+
+// parseEndDatePtr 解析结束日期为「次日零点」。
+// 统计查询统一使用 class_time < end 作为上界，返回次日零点才能让用户选择的
+// 结束日期当天（含当天全部课程）被计入区间，与任务列表的闭区间口径一致。
+func parseEndDatePtr(s string) (*time.Time, error) {
+	end, err := parseDatePtr(s)
+	if err != nil || end == nil {
+		return end, err
+	}
+	next := end.AddDate(0, 0, 1)
+	return &next, nil
 }

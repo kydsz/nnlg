@@ -3,6 +3,7 @@ package handler
 import (
 	"errors"
 	"net/http"
+	"strings"
 	"time"
 
 	"backend-go/internal/cache"
@@ -277,6 +278,12 @@ func currentUID(c *gin.Context, secret string) (int, bool) {
 	}
 	if t, _ := c.Cookie("refresh_token"); t != "" {
 		if info, err := jwtutil.ParseRefresh(secret, t); err == nil {
+			return int(info.UserID), true
+		}
+	}
+	// 与认证中间件一致：支持 Authorization: Bearer 方式（API 客户端无 Cookie 时登出同样需撤销会话）
+	if h := c.GetHeader("Authorization"); strings.HasPrefix(h, "Bearer ") {
+		if info, err := jwtutil.ParseAccess(secret, strings.TrimPrefix(h, "Bearer ")); err == nil {
 			return int(info.UserID), true
 		}
 	}

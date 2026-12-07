@@ -230,7 +230,7 @@ func dateRange(c *gin.Context) (*time.Time, *time.Time, bool) {
 		badReq(c, "start_date 格式错误")
 		return nil, nil, false
 	}
-	end, err := parseDatePtr(c.Query("end_date"))
+	end, err := parseEndDatePtr(c.Query("end_date"))
 	if err != nil {
 		badReq(c, "end_date 格式错误")
 		return nil, nil, false

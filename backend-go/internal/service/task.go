@@ -313,6 +313,9 @@ func (s *Task) buildTask(db *gorm.DB, caller *model.User, p CreateTaskParams) (*
 	if name == "" {
 		name = teacher.Username
 	}
+	if p.TemplateCode != "" && !model.ValidTaskTemplate(p.TemplateCode) {
+		return nil, fmt.Errorf("非法评价模板: %s", p.TemplateCode)
+	}
 	t := model.EvaluationTask{
 		TeacherID: p.TeacherID, TeacherName: name, CourseName: p.CourseName,
 		TemplateCode:     model.NormalizeTemplate(p.TemplateCode),
