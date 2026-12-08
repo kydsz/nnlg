@@ -469,7 +469,7 @@ export default function Tasks() {
             extra={
               editing
                 ? (editing.evaluation_count ?? 0) > 0
-                  ? '已有评教提交，模板不可修改'
+                  ? `已有 ${editing.evaluation_count} 条评教提交，模板不可修改`
                   : '尚无评教提交，可修改模板'
                 : templateInfo(formTemplate).hint
             }

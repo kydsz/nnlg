@@ -60,23 +60,18 @@ export const TEMPLATE_FILTER_OPTIONS: TemplateOption[] = [
   ...TEMPLATE_OPTIONS,
 ]
 
-/** 按课程名推断模板：实践类关键词命中则用实践教学，其余理论课。仅作默认推荐，用户可改。 */
-export function inferTemplateByCourseName(name?: string | null): TemplateCode {
-  return name && /(实践|实验|实习|实训|课程设计|毕业设计)/.test(name) ? 'practice' : 'theory'
-}
-
 /** 按教务课程性质推断模板：含「实践」→ 实践教学（专业实践课/创新实践类选修课均命中）。 */
 export function inferTemplateByCourseNature(nature?: string | null): TemplateCode | null {
   if (!nature) return null
   return nature.includes('实践') ? 'practice' : 'theory'
 }
 
-/** 课程模板默认值：课程性质优先，缺失时回退课程名关键词。 */
+/** 课程模板默认值：有课程性质按性质匹配；没有性质则走默认模板（理论课）。 */
 export function inferTemplateForCourse(course: {
   course_name?: string | null
   course_nature?: string | null
 }): TemplateCode {
-  return inferTemplateByCourseNature(course.course_nature) ?? inferTemplateByCourseName(course.course_name)
+  return inferTemplateByCourseNature(course.course_nature) ?? 'theory'
 }
 
 /** 管理端维度分组表单/筛选：额外包含通用分组 */

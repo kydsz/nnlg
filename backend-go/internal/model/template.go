@@ -52,17 +52,6 @@ func InferTemplateByCourseNature(nature string) string {
 	return TemplateTheory
 }
 
-// InferTemplateByCourseName 课程性质缺失时按课程名兜底推断：
-// 实践/实验/实习/实训/课程设计/毕业设计 → 实践教学，其余理论课。
-func InferTemplateByCourseName(name string) string {
-	for _, kw := range []string{"实践", "实验", "实习", "实训", "课程设计", "毕业设计"} {
-		if strings.Contains(name, kw) {
-			return TemplatePractice
-		}
-	}
-	return TemplateTheory
-}
-
 // TemplateName 模板展示名（未知/空值按理论课，与 NormalizeTemplate 口径一致）。
 func TemplateName(code string) string {
 	if NormalizeTemplate(code) == TemplatePractice {

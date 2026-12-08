@@ -316,14 +316,10 @@ func (s *Task) buildTask(db *gorm.DB, caller *model.User, p CreateTaskParams) (*
 	if p.TemplateCode != "" && !model.ValidTaskTemplate(p.TemplateCode) {
 		return nil, fmt.Errorf("非法评价模板: %s", p.TemplateCode)
 	}
-	// 未显式指定模板时按课程名自动匹配（实践/实验/实习/实训/课程设计/毕业设计 → 实践教学）
-	templateCode := p.TemplateCode
-	if templateCode == "" {
-		templateCode = model.InferTemplateByCourseName(p.CourseName)
-	}
+	// 未显式指定模板时走默认模板（理论课），不做课程名猜测
 	t := model.EvaluationTask{
 		TeacherID: p.TeacherID, TeacherName: name, CourseName: p.CourseName,
-		TemplateCode:     model.NormalizeTemplate(templateCode),
+		TemplateCode:     model.NormalizeTemplate(p.TemplateCode),
 		TeacherCollegeID: teacherCollege, CourseCollegeID: courseCollege,
 		ClassTime: p.ClassTime, Classroom: p.Classroom,
 		Status: model.TaskStatusPending, StartTime: p.StartTime, EndTime: p.EndTime,
