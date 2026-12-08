@@ -86,16 +86,23 @@ export default function Schedule() {
     queryFn: () => scheduleApi.currentSemester(),
   })
   const configList: SemesterConfig[] = configs || []
-  const semesterOptions = Array.from(new Set(configList.map((c) => c.semester)))
+  const currentSemesterCode =
+    currentSemester?.semester || configList.find((c) => c.is_current)?.semester
+  // 当前学期置顶，避免加载瞬间下拉显示排在最前的未来学期
+  const allSemesterOptions = Array.from(new Set(configList.map((c) => c.semester)))
     .sort()
     .reverse()
+  const semesterOptions =
+    currentSemesterCode && allSemesterOptions.includes(currentSemesterCode)
+      ? [currentSemesterCode, ...allSemesterOptions.filter((s) => s !== currentSemesterCode)]
+      : allSemesterOptions
   const [semester, setSemester] = useState<string | undefined>(undefined)
   useEffect(() => {
     // 默认取管理员配置的当前学期（/semester-configs/current），无配置才回退最新已配置学期
-    if (!semester && (currentSemester?.semester || semesterOptions[0])) {
-      setSemester(currentSemester?.semester || semesterOptions[0])
+    if (!semester && (currentSemesterCode || semesterOptions[0])) {
+      setSemester(currentSemesterCode || semesterOptions[0])
     }
-  }, [currentSemester, semesterOptions, semester])
+  }, [currentSemesterCode, semesterOptions, semester])
 
   // 教师选择（管理员/督导/具备查看本学院教师课表权限者可弹层选教师查看课表）
   const [selectedTeacher, setSelectedTeacher] = useState<{ id: number; name: string } | null>(null)

@@ -95,12 +95,16 @@ export default function CourseSchedule() {
   // 学期配置是校级配置，仅系统管理员可维护；其余角色（含学院管理员）只读查询
   const canManageSemester = (useAuthStore((s) => s.user)?.roles || []).includes('system_admin')
 
-  const semesterOptions = Array.from(
-    new Set([...(dynamicSemesters || []), ...configList.map((c) => c.semester)])
-  )
-    .sort()
-    .reverse()
-    .map((s) => ({ label: formatSemester(s), value: s }))
+  const semesterOptions = (() => {
+    const all = Array.from(
+      new Set([...(dynamicSemesters || []), ...configList.map((c) => c.semester)])
+    )
+      .sort()
+      .reverse()
+    const current = configList.find((c) => c.is_current)?.semester
+    const ordered = current && all.includes(current) ? [current, ...all.filter((s) => s !== current)] : all
+    return ordered.map((s) => ({ label: formatSemester(s), value: s }))
+  })()
 
   return (
     <div>

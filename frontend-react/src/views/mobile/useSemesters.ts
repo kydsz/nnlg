@@ -17,9 +17,15 @@ export function useSemesters() {
     queryFn: () => scheduleApi.currentSemester(),
   })
   const configList: SemesterConfig[] = semesterConfigs || []
-  const semesterOptions = useMemo(
-    () => Array.from(new Set(configList.map((c) => c.semester))).sort().reverse(),
-    [configList]
-  )
+  // 当前学期置顶：避免加载瞬间/接口异常时下拉默认显示排在最前的未来学期
+  const semesterOptions = useMemo(() => {
+    const all = Array.from(new Set(configList.map((c) => c.semester))).sort().reverse()
+    const current =
+      currentSemester?.semester || configList.find((c) => c.is_current)?.semester
+    if (current && all.includes(current)) {
+      return [current, ...all.filter((s) => s !== current)]
+    }
+    return all
+  }, [configList, currentSemester])
   return { configList, semesterOptions, currentSemester }
 }
