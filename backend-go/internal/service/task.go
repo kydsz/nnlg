@@ -414,13 +414,15 @@ func (s *Task) BatchCreate(db *gorm.DB, caller *model.User, items []CreateTaskPa
 
 // UpdateTaskParams 编辑参数
 type UpdateTaskParams struct {
-	TeacherID  *int             `json:"teacher_id"`
-	CourseName *string          `json:"course_name"`
-	ClassTime  *model.LocalTime `json:"class_time"`
-	Classroom  *string          `json:"classroom"`
-	StartTime  *model.LocalTime `json:"start_time"`
-	EndTime    *model.LocalTime `json:"end_time"`
-	Status     *int16           `json:"status"`
+	TeacherID  *int    `json:"teacher_id"`
+	CourseName *string `json:"course_name"`
+	// TemplateCode 评价模板：仅允许在任务尚无评教提交时修改；空表示不修改
+	TemplateCode *string          `json:"template_code"`
+	ClassTime    *model.LocalTime `json:"class_time"`
+	Classroom    *string          `json:"classroom"`
+	StartTime    *model.LocalTime `json:"start_time"`
+	EndTime      *model.LocalTime `json:"end_time"`
+	Status       *int16           `json:"status"`
 	// CollegeID 显式修改授课学院（可选）；为空表示沿用任务原快照
 	CollegeID *int `json:"college_id"`
 	// 课表信息快照（编辑时随教室/时间一起可更新）
@@ -494,6 +496,22 @@ func (s *Task) Update(db *gorm.DB, caller *model.User, id int, p UpdateTaskParam
 
 	updates := map[string]interface{}{}
 	hasOther := false
+	templateChanged := false
+	if p.TemplateCode != nil {
+		if !model.ValidTaskTemplate(*p.TemplateCode) {
+			return nil, fmt.Errorf("非法评价模板: %s", *p.TemplateCode)
+		}
+		code := model.NormalizeTemplate(*p.TemplateCode)
+		if code != t.TemplateCode {
+			// 已有评教记录后模板不可改：旧记录是按原模板维度填写的，换模板会导致详情/统计口径错位
+			if t.EvaluationCount > 0 {
+				return nil, errors.New("已有评教提交的任务不可修改模板")
+			}
+			updates["template_code"] = code
+			hasOther = true
+			templateChanged = true
+		}
+	}
 	if p.TeacherID != nil && *p.TeacherID != t.TeacherID {
 		newTeacher, err := LoadTeacherUser(db, *p.TeacherID)
 		if err != nil {
@@ -623,6 +641,10 @@ func (s *Task) Update(db *gorm.DB, caller *model.User, id int, p UpdateTaskParam
 			}
 			return nil, err
 		}
+	}
+	// 换模板后旧模板维度的暂存草稿全部失效（字段结构不兼容），清空该任务下所有草稿
+	if templateChanged {
+		db.Where("task_id = ?", t.ID).Delete(&model.EvaluationDraft{})
 	}
 	return s.Get(db, id)
 }

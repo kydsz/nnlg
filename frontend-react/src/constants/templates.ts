@@ -60,6 +60,11 @@ export const TEMPLATE_FILTER_OPTIONS: TemplateOption[] = [
   ...TEMPLATE_OPTIONS,
 ]
 
+/** 按课程名推断模板：实践类关键词命中则用实践教学，其余理论课。仅作默认推荐，用户可改。 */
+export function inferTemplateByCourseName(name?: string | null): TemplateCode {
+  return name && /(实践|实验|实习|实训|课程设计|毕业设计)/.test(name) ? 'practice' : 'theory'
+}
+
 /** 管理端维度分组表单/筛选：额外包含通用分组 */
 export const GROUP_TEMPLATE_OPTIONS: TemplateOption[] = [
   ...TEMPLATE_OPTIONS,

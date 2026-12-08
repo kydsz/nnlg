@@ -11,10 +11,17 @@ import {
   ErrorBlock,
   Dialog,
   InfiniteScroll,
+  Selector,
 } from 'antd-mobile'
 import { SetOutline } from 'antd-mobile-icons'
 import { scheduleApi } from '@/api/modules/schedule'
 import { taskApi } from '@/api/modules/tasks'
+import {
+  TEMPLATE_OPTIONS,
+  templateLabel,
+  inferTemplateByCourseName,
+  type TemplateCode,
+} from '@/constants/templates'
 import { useAuthStore } from '@/stores/auth'
 import {
   WEEK_DAYS,
@@ -138,6 +145,13 @@ export default function Schedule() {
   // 建任务防重复：本地刚加入的记录 + 服务器任务回显（按 课程名+日期+起始节次时间 匹配）
   const [joinedIds, setJoinedIds] = useState<Set<string>>(new Set())
   const [detailCell, setDetailCell] = useState<{ weekDay: number; slotIdx: number } | null>(null)
+  // 新建任务前的模板选择弹窗（已有任务直接加入，模板由任务决定）
+  const [joinPrompt, setJoinPrompt] = useState<{
+    key: string
+    courseName: string
+    payload: Parameters<typeof taskApi.joinOrCreate>[0]
+  } | null>(null)
+  const [joinTemplate, setJoinTemplate] = useState<TemplateCode>('theory')
 
   // 该教师已有的任务（全部状态，前端过滤已取消），用于回显参与人数与「我是否已加入」
   const addedTeacherId = targetTeacherId ?? userId
@@ -253,15 +267,26 @@ export default function Schedule() {
     }
     const state = joinButtonState(key)
     if (!state.task) {
-      await doJoin(key, payload)
+      // 新建任务：先让评教人确认/选择模板（按课程名推荐实践类模板）
+      setJoinTemplate(inferTemplateByCourseName(course.course_name))
+      setJoinPrompt({ key, courseName: course.course_name, payload })
       return
     }
     // 已有任务：明确提示已有多少人加入；满员时持超员权限才可继续
     Dialog.confirm({
       title: '加入评教任务',
-      content: state.full
-        ? `该任务已满（${state.count}/${state.max} 人），您将以超员权限加入，确认？`
-        : `该任务已有 ${state.count} 人加入（上限 ${state.max} 人），确认加入？`,
+      content: (
+        <div>
+          <div>
+            {state.full
+              ? `该任务已满（${state.count}/${state.max} 人），您将以超员权限加入，确认？`
+              : `该任务已有 ${state.count} 人加入（上限 ${state.max} 人），确认加入？`}
+          </div>
+          <div style={{ marginTop: 6, color: '#666', fontSize: 12 }}>
+            任务模板：{templateLabel(state.task.template_code)}
+          </div>
+        </div>
+      ),
       confirmText: state.full ? '超员加入' : '加入',
       cancelText: '取消',
       onConfirm: async () => {
@@ -481,6 +506,46 @@ export default function Schedule() {
                 </div>
               )
             })}
+          </div>
+        )}
+      </Popup>
+
+      {/* 新建任务：选择评价模板 */}
+      <Popup
+        visible={!!joinPrompt}
+        onMaskClick={() => setJoinPrompt(null)}
+        bodyStyle={{ borderTopLeftRadius: 8, borderTopRightRadius: 8 }}
+      >
+        {joinPrompt && (
+          <div style={{ padding: 16 }}>
+            <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 4 }}>加入待评任务</div>
+            <div style={{ color: '#666', fontSize: 13, marginBottom: 14 }}>
+              {joinPrompt.courseName}
+            </div>
+            <div style={{ fontWeight: 600, marginBottom: 8 }}>评价模板</div>
+            <Selector
+              options={TEMPLATE_OPTIONS}
+              value={[joinTemplate]}
+              onChange={(v) => {
+                if (v[0]) setJoinTemplate(v[0] as TemplateCode)
+              }}
+            />
+            <div style={{ color: '#999', fontSize: 12, margin: '10px 0 18px' }}>
+              {joinTemplate === 'practice'
+                ? '实践教学评价表（含迟到人数等字段）'
+                : '理论课听评课评价表'}
+            </div>
+            <Button
+              block
+              color="primary"
+              onClick={async () => {
+                const p = joinPrompt
+                setJoinPrompt(null)
+                await doJoin(p.key, { ...p.payload, template_code: joinTemplate })
+              }}
+            >
+              确认加入
+            </Button>
           </div>
         )}
       </Popup>

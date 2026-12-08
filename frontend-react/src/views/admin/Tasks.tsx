@@ -466,9 +466,18 @@ export default function Tasks() {
             name="template_code"
             label="评价模板"
             initialValue="theory"
-            extra={editing ? '模板在创建后不可修改' : templateInfo(formTemplate).hint}
+            extra={
+              editing
+                ? (editing.evaluation_count ?? 0) > 0
+                  ? '已有评教提交，模板不可修改'
+                  : '尚无评教提交，可修改模板'
+                : templateInfo(formTemplate).hint
+            }
           >
-            <Select disabled={!!editing} options={TEMPLATE_OPTIONS} />
+            <Select
+              disabled={!!editing && (editing.evaluation_count ?? 0) > 0}
+              options={TEMPLATE_OPTIONS}
+            />
           </Form.Item>
           <Form.Item
             name="course_name"

@@ -438,6 +438,10 @@ func (h *Task) Update(c *gin.Context) {
 		ClassTime: p.ClassTime, StartTime: p.StartTime, EndTime: p.EndTime,
 		CollegeID: p.CollegeID, ScheduleSnapshot: p.Schedule,
 	}
+	// 空字符串表示不修改；非空交给 service 校验模板白名单与「已有评教不可改」约束
+	if p.TemplateCode != "" {
+		up.TemplateCode = &p.TemplateCode
+	}
 	// 空字符串表示不修改
 	if p.CourseName == "" {
 		up.CourseName = nil
@@ -450,11 +454,6 @@ func (h *Task) Update(c *gin.Context) {
 	u := middleware.CurrentUser(c)
 	var before model.EvaluationTask
 	beforeOK := h.db.First(&before, id).Error == nil
-	// 评价模板创建后不可修改：前端编辑态已禁用该字段，此处显式拒绝不一致的入参，避免静默丢弃
-	if p.TemplateCode != "" && beforeOK && model.NormalizeTemplate(p.TemplateCode) != model.NormalizeTemplate(before.TemplateCode) {
-		badReq(c, "评价模板创建后不可修改")
-		return
-	}
 	t, err := h.svc.Update(h.db, u, id, up)
 	if err != nil {
 		badReq(c, err.Error())
@@ -478,7 +477,8 @@ func taskAuditSnapshot(t model.EvaluationTask) map[string]interface{} {
 		"teacher_college_id": t.TeacherCollegeID, "course_college_id": t.CourseCollegeID,
 		"course_name": t.CourseName, "class_time": t.ClassTime,
 		"classroom": t.Classroom, "schedule_snapshot": t.ScheduleSnapshot,
-		"status": t.Status,
+		"template_code": t.TemplateCode,
+		"status":        t.Status,
 	}
 }
 
