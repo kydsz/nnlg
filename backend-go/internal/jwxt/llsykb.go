@@ -372,8 +372,8 @@ func (b *BaseSync) SyncByTeacherNos(db *gorm.DB, semester string, teacherNos []s
 				sc = &v
 			}
 			ts.Courses = append(ts.Courses, CourseInfo{
-				CourseName: r.CourseName, ClassInfo: classes, WeekPattern: wp,
-				WeekDay: r.Weekday, Section: r.Section, Classroom: r.Classroom,
+				CourseName: r.CourseName, ClassInfo: classes, CourseNature: r.CourseType,
+				WeekPattern: wp, WeekDay: r.Weekday, Section: r.Section, Classroom: r.Classroom,
 				RawData: r.Raw, StudentCount: sc,
 			})
 		}

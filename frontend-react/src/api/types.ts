@@ -310,6 +310,7 @@ export interface CourseItem {
   id?: number
   schedule_id?: number
   course_name: string
+  course_nature?: string | null
   teacher_id?: number
   teacher_name?: string
   week_day: number | string

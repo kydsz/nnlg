@@ -876,8 +876,8 @@ func (h *Sync) CrawlLlsykb(c *gin.Context) {
 				sc = &v
 			}
 			groups[name] = append(groups[name], jwxt.CourseInfo{
-				CourseName: r.CourseName, ClassInfo: classes, WeekPattern: wp,
-				WeekDay: r.Weekday, Section: r.Section, Classroom: r.Classroom,
+				CourseName: r.CourseName, ClassInfo: classes, CourseNature: r.CourseType,
+				WeekPattern: wp, WeekDay: r.Weekday, Section: r.Section, Classroom: r.Classroom,
 				RawData: r.Raw, StudentCount: sc,
 			})
 		}

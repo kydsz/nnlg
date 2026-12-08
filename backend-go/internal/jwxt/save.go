@@ -206,9 +206,15 @@ func createScheduleWithDetails(tx *gorm.DB, ts *TeacherSchedule, semester string
 	}
 	for _, c := range ts.Courses {
 		wd := int8(c.WeekDay)
+		var nature *string
+		if c.CourseNature != "" {
+			v := c.CourseNature
+			nature = &v
+		}
 		if err := tx.Create(&model.CourseScheduleDetail{
 			ScheduleID: sc.ID, CourseName: c.CourseName, ClassInfo: c.ClassInfo,
-			WeekPattern: c.WeekPattern, WeekDay: &wd, Section: c.Section,
+			CourseNature: nature,
+			WeekPattern:  c.WeekPattern, WeekDay: &wd, Section: c.Section,
 			Classroom: c.Classroom, RawData: &c.RawData,
 		}).Error; err != nil {
 			return err
@@ -248,7 +254,12 @@ func compareSchedule(db *gorm.DB, cur *model.CourseSchedule, ts TeacherSchedule)
 		} else {
 			nc := newMap[k]
 			oc := oldMap[k]
-			if oc.ClassInfo != nc.ClassInfo || oc.Classroom != nc.Classroom {
+			ocNature := ""
+			if oc.CourseNature != nil {
+				ocNature = *oc.CourseNature
+			}
+			// 课程性质参与变更判断：新增性质字段后，重新同步即使其它信息未变也会生成新版本并落库
+			if oc.ClassInfo != nc.ClassInfo || oc.Classroom != nc.Classroom || ocNature != nc.CourseNature {
 				modified++
 			}
 		}

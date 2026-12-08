@@ -13,6 +13,7 @@ import (
 type CourseInfo struct {
 	CourseName   string
 	ClassInfo    string
+	CourseNature string // 课程性质（教务：专业实践课/创新实践类选修课等），部分来源可能为空
 	WeekPattern  string
 	WeekDay      int
 	Section      string

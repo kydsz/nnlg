@@ -360,7 +360,8 @@ func mergeScheduleDetails(details []model.CourseScheduleDetail) []map[string]int
 		item := map[string]interface{}{
 			"id": d.ID, "schedule_id": d.ScheduleID,
 			"course_name": d.CourseName, "class_info": strings.Join(agg.classInfos, ","),
-			"week_pattern": d.WeekPattern, "week_day": d.WeekDay,
+			"course_nature": d.CourseNature,
+			"week_pattern":  d.WeekPattern, "week_day": d.WeekDay,
 			"section": d.Section, "classroom": d.Classroom,
 			"raw_data": d.RawData, "create_time": d.CreateTime, "update_time": d.UpdateTime,
 		}
@@ -406,7 +407,10 @@ func scheduleDetailPayload(sc *model.CourseSchedule) map[string]interface{} {
 }
 
 // sectionSlots 节次时间表（对齐前端 TIME_SLOTS）：上课时间 -> 该时段的节次编号
-var sectionSlots = []struct{ start, end string; secs []int }{
+var sectionSlots = []struct {
+	start, end string
+	secs       []int
+}{
 	{"08:30", "10:05", []int{1, 2}},
 	{"10:25", "12:00", []int{3, 4}},
 	{"14:00", "15:35", []int{5, 6}},

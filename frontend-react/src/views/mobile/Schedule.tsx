@@ -19,7 +19,7 @@ import { taskApi } from '@/api/modules/tasks'
 import {
   TEMPLATE_OPTIONS,
   templateLabel,
-  inferTemplateByCourseName,
+  inferTemplateForCourse,
   type TemplateCode,
 } from '@/constants/templates'
 import { useAuthStore } from '@/stores/auth'
@@ -267,8 +267,8 @@ export default function Schedule() {
     }
     const state = joinButtonState(key)
     if (!state.task) {
-      // 新建任务：先让评教人确认/选择模板（按课程名推荐实践类模板）
-      setJoinTemplate(inferTemplateByCourseName(course.course_name))
+      // 新建任务：先让评教人确认/选择模板（课程性质优先，其次课程名关键词）
+      setJoinTemplate(inferTemplateForCourse(course))
       setJoinPrompt({ key, courseName: course.course_name, payload })
       return
     }
@@ -488,6 +488,7 @@ export default function Schedule() {
               return (
                 <div key={key} className="course-detail-card">
                   <div style={{ fontWeight: 600, marginBottom: 6 }}>{c.course_name}</div>
+                  {c.course_nature && <div>课程性质：{c.course_nature}</div>}
                   {c.class_info && <div>班级：{c.class_info}</div>}
                   {c.student_count != null && <div>应到人数：{c.student_count}人</div>}
                   {c.classroom && <div>教室：{c.classroom}</div>}
