@@ -25,8 +25,10 @@ export interface TaskListParams {
 export interface TaskPayload {
   course_name: string
   teacher_id: number
-  /** 评价模板：theory=理论课 / practice=实践教学（仅创建时生效） */
+  /** 评价模板：theory=理论课 / practice=实践教学（仅创建时生效；缺省按课程性质/默认理论课） */
   template_code?: string
+  /** 课程性质（教务），模板缺省时用于自动匹配 */
+  course_nature?: string
   classroom?: string
   class_time?: string
   /** 显式指定授课学院（可选；为空时后端按教师授课学院与调用者范围自动解析） */

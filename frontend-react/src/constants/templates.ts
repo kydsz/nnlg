@@ -26,7 +26,7 @@ export const TEMPLATE_INFO: Record<TemplateKey, TemplateMeta> = {
   practice: {
     label: '实践教学',
     color: 'orange',
-    hint: '将使用实践教学评价表（含迟到人数等字段）',
+    hint: '将使用实践教学评价表',
   },
   common: {
     label: '通用',
@@ -60,10 +60,16 @@ export const TEMPLATE_FILTER_OPTIONS: TemplateOption[] = [
   ...TEMPLATE_OPTIONS,
 ]
 
-/** 按教务课程性质推断模板：含「实践」→ 实践教学（专业实践课/创新实践类选修课均命中）。 */
+/** 实践类课程性质（教务固定取值）。 */
+const PRACTICE_COURSE_NATURES = ['专业实践课', '创新实践类选修课']
+
+/** 按教务课程性质推断模板：命中实践类性质（或包含「实践」）→ 实践教学。 */
 export function inferTemplateByCourseNature(nature?: string | null): TemplateCode | null {
   if (!nature) return null
-  return nature.includes('实践') ? 'practice' : 'theory'
+  const n = nature.trim()
+  if (!n) return null
+  if (PRACTICE_COURSE_NATURES.some((x) => n.includes(x)) || n.includes('实践')) return 'practice'
+  return 'theory'
 }
 
 /** 课程模板默认值：有课程性质按性质匹配；没有性质则走默认模板（理论课）。 */

@@ -233,6 +233,7 @@ type taskReq struct {
 	TeacherName  string                    `json:"teacher_name"`
 	CourseName   string                    `json:"course_name"`
 	TemplateCode string                    `json:"template_code"`
+	CourseNature string                    `json:"course_nature"`
 	ClassTime    *model.LocalTime          `json:"class_time"`
 	Classroom    *string                   `json:"classroom"`
 	StartTime    *model.LocalTime          `json:"start_time"`
@@ -245,7 +246,7 @@ type taskReq struct {
 func toTaskParams(p taskReq) (service.CreateTaskParams, error) {
 	return service.CreateTaskParams{
 		TeacherID: p.TeacherID, TeacherName: p.TeacherName,
-		CourseName: p.CourseName, TemplateCode: p.TemplateCode, Classroom: p.Classroom,
+		CourseName: p.CourseName, TemplateCode: p.TemplateCode, CourseNature: p.CourseNature, Classroom: p.Classroom,
 		ClassTime: p.ClassTime, StartTime: p.StartTime, EndTime: p.EndTime,
 		CollegeID: p.CollegeID, ScheduleSnapshot: p.Schedule,
 	}, nil

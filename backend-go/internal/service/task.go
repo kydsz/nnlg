@@ -246,7 +246,8 @@ type CreateTaskParams struct {
 	TeacherID    int              `json:"teacher_id"`
 	TeacherName  string           `json:"teacher_name"`
 	CourseName   string           `json:"course_name"`
-	TemplateCode string           `json:"template_code"` // 评价模板：theory/practice，缺省 theory
+	TemplateCode string           `json:"template_code"` // 评价模板：theory/practice，缺省按课程性质/默认理论课
+	CourseNature string           `json:"course_nature"` // 课程性质（教务），模板缺省时用于自动匹配
 	ClassTime    *model.LocalTime `json:"class_time"`
 	Classroom    *string          `json:"classroom"`
 	StartTime    *model.LocalTime `json:"start_time"`
@@ -316,10 +317,14 @@ func (s *Task) buildTask(db *gorm.DB, caller *model.User, p CreateTaskParams) (*
 	if p.TemplateCode != "" && !model.ValidTaskTemplate(p.TemplateCode) {
 		return nil, fmt.Errorf("非法评价模板: %s", p.TemplateCode)
 	}
-	// 未显式指定模板时走默认模板（理论课），不做课程名猜测
+	// 未显式指定模板时：有课程性质按性质匹配，否则走默认模板（理论课）
+	templateCode := p.TemplateCode
+	if templateCode == "" && p.CourseNature != "" {
+		templateCode = model.InferTemplateByCourseNature(p.CourseNature)
+	}
 	t := model.EvaluationTask{
 		TeacherID: p.TeacherID, TeacherName: name, CourseName: p.CourseName,
-		TemplateCode:     model.NormalizeTemplate(p.TemplateCode),
+		TemplateCode:     model.NormalizeTemplate(templateCode),
 		TeacherCollegeID: teacherCollege, CourseCollegeID: courseCollege,
 		ClassTime: p.ClassTime, Classroom: p.Classroom,
 		Status: model.TaskStatusPending, StartTime: p.StartTime, EndTime: p.EndTime,

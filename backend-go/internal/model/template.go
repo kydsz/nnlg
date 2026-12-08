@@ -43,10 +43,11 @@ func ValidTaskTemplate(code string) bool {
 	}
 }
 
-// InferTemplateByCourseNature 按教务课程性质推断模板：含「实践」即为实践教学，其余理论课。
-// 当前教务取值为「专业实践课 / 创新实践类选修课」，两者都会命中实践模板。
+// InferTemplateByCourseNature 按教务课程性质推断模板。
+// 实践类性质（专业实践课 / 创新实践类选修课，或任意包含「实践」的性质）→ 实践教学，其余理论课。
 func InferTemplateByCourseNature(nature string) string {
-	if strings.Contains(nature, "实践") {
+	n := strings.TrimSpace(nature)
+	if strings.Contains(n, "专业实践课") || strings.Contains(n, "创新实践类选修课") || strings.Contains(n, "实践") {
 		return TemplatePractice
 	}
 	return TemplateTheory

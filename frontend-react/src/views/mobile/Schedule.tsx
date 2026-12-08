@@ -260,6 +260,7 @@ export default function Schedule() {
     const payload = {
       teacher_id: teacherId,
       course_name: course.course_name,
+      course_nature: course.course_nature || undefined,
       classroom: course.classroom || undefined,
       class_time: classTime,
       // 加入待评时固化课表信息（周次收敛到当前添加周/班级/应到人数/上课时间），详情/导出直接读这份快照
@@ -531,14 +532,10 @@ export default function Schedule() {
                 if (v[0]) setJoinTemplate(v[0] as TemplateCode)
               }}
             />
-            <div style={{ color: '#999', fontSize: 12, margin: '10px 0 18px' }}>
-              {joinTemplate === 'practice'
-                ? '实践教学评价表（含迟到人数等字段）'
-                : '理论课听评课评价表'}
-            </div>
             <Button
               block
               color="primary"
+              style={{ marginTop: 18 }}
               onClick={async () => {
                 const p = joinPrompt
                 setJoinPrompt(null)
